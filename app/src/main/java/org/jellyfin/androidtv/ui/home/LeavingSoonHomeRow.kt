@@ -43,6 +43,15 @@ class LeavingSoonHomeRow(
 	private var total = 0
 	private var lastRefresh = 0L
 	private var enhancedSnapshot: BaseItemDtoQueryResult? = null
+	private var resumeAnchor: Row? = null
+	private var libraryAnchor: Row? = null
+	private var leadingRows: List<Row> = emptyList()
+
+	fun placeAfter(resume: Row?, library: Row?, leading: List<Row>) {
+		resumeAnchor = resume
+		libraryAnchor = library
+		leadingRows = leading
+	}
 
 	override fun addToRowsAdapter(context: Context, cardPresenter: CardPresenter, rowsAdapter: MutableObjectAdapter<Row>) {
 		settings = LeavingSoonSettings(context)
@@ -111,7 +120,10 @@ class LeavingSoonHomeRow(
 				items.setItemsLoaded(loaded)
 				if (items.size() == 0) hide()
 				else {
-					if (rows.indexOf(row) == -1) rows.add(row)
+					if (rows.indexOf(row) == -1) {
+						val index = leavingSoonInsertionIndex(rows.toList(), resumeAnchor, libraryAnchor, leadingRows)
+						rows.add(index, row)
+					}
 					emptyPlaceholder?.let(rows::remove)
 					emptyPlaceholder = null
 				}

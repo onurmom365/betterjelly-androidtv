@@ -1,8 +1,10 @@
 # Leaving Soon (1.0.5 candidate)
 
-The optional Home row shows movies and series from Jellyfin Enhanced's removal queue, or from one Jellyfin tag or collection. It uses the same posters, detail pages and remote navigation as other Home rows. Existing poster overlays remain intact.
+The Home row shows movies and series from Jellyfin Enhanced's removal queue, or from one Jellyfin tag or collection. It is enabled by default with the Enhanced source for accounts without a saved choice. Existing explicit Off or custom source selections are preserved. It uses the same posters, detail pages and remote navigation as other Home rows. Existing poster overlays remain intact.
 
-In **Settings → Customization → Home → Leaving Soon**, choose **Choose rotation list**. Prefer **Jellyfin Enhanced — Leaving Soon** when that plugin has a configured Maintainerr source. Alternatively select **Jellyfin tag** or **Jellyfin collection** and choose the exact rotation source. Review the visible movie/series count, then select **Use this list**. This enables the row at the bottom of Home. The choice and visibility toggle are saved locally for the current Jellyfin server/account; other clients' Home sections are unchanged.
+No TV setup is needed when the server's Enhanced queue is configured and the account has no previous override. The row appears directly after **Continue Watching**, or after **My Media** when Continue Watching is empty/absent. Without either anchor it appears before the regular content rows, after existing special notices/Now Playing. Empty/unavailable queues stay hidden.
+
+To change or disable it, open **Settings → Customization → Home → Leaving Soon**. **Choose rotation list** allows **Jellyfin Enhanced — Leaving Soon**, **Jellyfin tag**, or **Jellyfin collection**. Review the visible movie/series count, then select **Use this list**. The choice and visibility toggle are saved locally for the current Jellyfin server/account; other clients' Home sections are unchanged.
 
 Common sources such as `rotate`, `JE Arr Tag: rotate`, `Leaving Soon` and `Last Chance` are listed first, but no source is selected automatically. Watched titles are included. Jellyfin continues to enforce the account's library permissions. Lists load in pages of 40. The row refreshes when returning to Home, on library changes and every five minutes while Home is visible. Empty/unavailable lists stay hidden and can return on a later successful refresh.
 

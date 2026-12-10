@@ -44,6 +44,7 @@ internal class UpdateViewModel(application: Application) : AndroidViewModel(appl
 		job = viewModelScope.launch {
 			try {
 				val release = api.latest()
+				cacheAvailableUpdate(preferences, release, System.currentTimeMillis())
 				val newer = release.code > BuildConfig.VERSION_CODE
 				_state.update { it.copy(busy = false, release = release.takeIf { newer }, message = when {
 					!newer -> "You're up to date. Installed version: ${BuildConfig.VERSION_NAME}."

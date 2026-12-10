@@ -106,5 +106,5 @@ internal fun verifyUpdateArchive(release: ForkRelease, archive: UpdateArchive, i
 		"This update requires a newer Android version.")
 }
 
-internal fun updateNoticeEligible(enabled: Boolean, homeVisible: Boolean, code: Int, installed: Int, shown: Int, minSdk: Int, sdk: Int) =
-	enabled && homeVisible && code > installed && code != shown && minSdk in 21..sdk
+internal fun updateNoticeEligible(enabled: Boolean, homeVisible: Boolean, code: Int, installed: Int, minSdk: Int, sdk: Int) =
+	enabled && homeVisible && code > installed && minSdk in 21..sdk

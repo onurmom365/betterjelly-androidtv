@@ -406,6 +406,8 @@
     <string name="home_prefs">Home</string>
     <string name="home_sections">Home sections</string>
     <string name="leaving_soon">Leaving Soon</string>
+    <string name="fork_home_update_available">Jellyfin %1$s is available</string>
+    <string name="fork_home_review_update">View update</string>
     <string name="leaving_soon_show">Show Leaving Soon on Home</string>
     <string name="leaving_soon_show_description">Show movies and series from your selected rotation list. Empty lists stay hidden.</string>
     <string name="leaving_soon_source">Choose rotation list</string>

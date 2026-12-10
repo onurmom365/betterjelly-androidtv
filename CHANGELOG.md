@@ -2,6 +2,9 @@
 
 ## Unreleased — Leaving Soon candidate
 
+- Enable the Enhanced Leaving Soon source by default for unconfigured accounts while preserving saved sources and explicit Off choices. Place its row after Continue Watching, falling back to My Media rather than the bottom of Home.
+- Replace the one-time modal update popup with a compact persistent Home strip and View update action. It never requests focus or starts a download. Existing daily checks update it while Home remains open; successful manual checks use the same cache. A previous popup dismissal no longer hides an available update permanently.
+
 - Optional Leaving Soon Home row sourced from a user-selected Jellyfin tag or collection, with a read-only source picker and visible title count. Configuration is local to each server/account and does not alter shared Home sections or deletion rules.
 - Preserve existing poster artwork/overlays, include movies and series regardless of watched status, load in pages and refresh hidden lists after returning to Home/library updates. No Arr/Maintainerr API key or inferred removal deadline is used. Actual server membership and TV navigation checks are pending; see [setup](docs/LEAVING_SOON.md).
 - If global tag discovery is empty, check the current user's accessible movie/show libraries individually. Metadata still needs a synchronized rotation tag or managed Jellyfin collection; subject/keyword tags and poster overlays alone cannot supply queue membership.

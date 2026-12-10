@@ -205,14 +205,13 @@ class ForkUpdateTests : FunSpec({
 			directory.listFiles()!!.any { it.extension == "part" } shouldBe false
 		} finally { directory.listFiles()?.forEach { it.delete() }; directory.delete() }
 	}
-	test("cached notices appear only on visible Home with automatic checks enabled for an unseen compatible update") {
+	test("cached notices appear only on visible Home with automatic checks enabled for a newer compatible update") {
         fun allowed(enabled: Boolean = true, home: Boolean = true, code: Int = 1000199, installed: Int = 1000099,
-            shown: Int = 0, minSdk: Int = 21, sdk: Int = 30) = updateNoticeEligible(enabled, home, code, installed, shown, minSdk, sdk)
+            minSdk: Int = 21, sdk: Int = 30) = updateNoticeEligible(enabled, home, code, installed, minSdk, sdk)
         allowed() shouldBe true
         allowed(enabled = false) shouldBe false
         allowed(home = false) shouldBe false
         allowed(code = 1000099) shouldBe false
-        allowed(shown = 1000199) shouldBe false
         allowed(minSdk = 31) shouldBe false
         allowed(installed = 1000299) shouldBe false
     }

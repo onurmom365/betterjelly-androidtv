@@ -63,10 +63,12 @@ class LeavingSoonTests : FunSpec({
 		every { editor.putBoolean(any(), any()) } answers { values[firstArg()] = secondArg<Boolean>(); editor }
 		val prefs = mockk<SharedPreferences>()
 		every { prefs.edit() } returns editor
+		every { prefs.contains(any()) } answers { values.containsKey(firstArg<String>()) }
 		every { prefs.getString(any(), any()) } answers { values[firstArg()] as? String ?: secondArg<String?>() }
 		every { prefs.getBoolean(any(), any()) } answers { values[firstArg()] as? Boolean ?: secondArg<Boolean>() }
 		val context = mockk<Context>()
 		every { context.getSharedPreferences("leaving_soon", Context.MODE_PRIVATE) } returns prefs
+		every { context.getString(org.jellyfin.androidtv.R.string.leaving_soon_enhanced) } returns "Enhanced queue"
 		return LeavingSoonSettings(context) to values
 	}
 	test("selection and visibility are local to each server and account") {
@@ -74,20 +76,32 @@ class LeavingSoonTests : FunSpec({
 		val a = Session(user, UUID.randomUUID(), "never-stored-token")
 		val b = a.copy(userId = UUID.randomUUID())
 		val c = a.copy(serverId = UUID.randomUUID())
-		settings.enabled(a) shouldBe false
-		settings.source(a) shouldBe null
+		settings.enabled(a) shouldBe true
+		settings.source(a)?.kind shouldBe LeavingSoonSource.Kind.ENHANCED
 		val source = LeavingSoonSource(LeavingSoonSource.Kind.TAG, "rotate", "rotate")
 		settings.select(a, source)
 		settings.source(a) shouldBe source
 		settings.enabled(a) shouldBe true
 		for (other in listOf(b, c)) {
-			settings.source(other) shouldBe null
-			settings.enabled(other) shouldBe false
+			settings.source(other)?.kind shouldBe LeavingSoonSource.Kind.ENHANCED
+			settings.enabled(other) shouldBe true
 		}
 		settings.setEnabled(a, false)
 		settings.source(a) shouldBe source
 		settings.enabled(a) shouldBe false
 		values.values.contains(a.accessToken) shouldBe false
+	}
+	test("fresh accounts default to Enhanced without writing over any explicit source or off choice") {
+		val (settings, values) = storage()
+		val session = Session(user, UUID.randomUUID(), "unused")
+		settings.enabled(session) shouldBe true
+		settings.source(session)?.value shouldBe "enhanced"
+		values.isEmpty() shouldBe true
+		val custom = LeavingSoonSource(LeavingSoonSource.Kind.COLLECTION, collection.toString(), "Custom")
+		settings.select(session, custom)
+		settings.setEnabled(session, false)
+		settings.source(session) shouldBe custom
+		settings.enabled(session) shouldBe false
 	}
 	test("invalid saved sources fail closed instead of requesting every movie") {
 		val (settings, values) = storage()

@@ -32,9 +32,7 @@ class DailyUpdateWorker(context: Context, parameters: WorkerParameters) : Corout
 		val api = ForkUpdateClient()
 		try {
 			val release = api.latest()
-			if (preferences.getBoolean("automatic", true)) preferences.edit()
-				.putString("availableVersion", release.version).putInt("availableCode", release.code)
-				.putInt("availableMinSdk", release.minSdk).putLong("lastSuccessfulCheck", System.currentTimeMillis()).apply()
+			if (preferences.getBoolean("automatic", true)) cacheAvailableUpdate(preferences, release, System.currentTimeMillis())
 		} catch (error: CancellationException) { throw error }
 		catch (_: Exception) { /* Keep browsing/playback independent; manual Check for updates remains available. */ }
 		finally { api.cancel() }

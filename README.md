@@ -19,7 +19,8 @@ An independent Jellyfin Android TV fork with remote seeking improvements, option
 - Regular Search includes Seerr poster results above library results. Native title details, season selection, request review/history and permitted failed-request Retry/Delete controls.
 - Seerr quality profiles, root folders and existing tags, subject to the signed-in user's permissions. Configurable LAN/HTTPS address, separate encrypted sessions and foreground recovery.
 - Jellyfin, Seerr account or Plex sign-in according to the chosen Seerr server's enabled methods.
-- In-app GitHub updates with daily availability checks, release notes, verified APK downloads and user-confirmed installation. Daily checks also work while the app stays open; prompts appear only on Home.
+- Leaving Soon near the top of Home, enabled by default through a configured Jellyfin Enhanced removal queue. Existing Off/custom source choices are preserved; empty/unavailable queues stay hidden. See [setup](docs/LEAVING_SOON.md).
+- In-app GitHub updates with daily availability checks, release notes, verified APK downloads and user-confirmed installation. Daily checks also work while the app stays open; a compact Home notice remains visible for a newer compatible release without opening a popup or taking focus.
 
 Seerr requires a separately configured server. Intro segments and trickplay images require server-provided data. Jellyfin browsing and playback remain independent of Seerr availability.
 

@@ -101,6 +101,8 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 
 			// Make sure the rows are empty
 			val rows = mutableListOf<HomeFragmentRow>()
+			var resumeDefinition: HomeFragmentRow? = null
+			var libraryDefinition: HomeFragmentRow? = null
 
 			// Check for coroutine cancellation
 			if (!isActive) return@launch
@@ -108,9 +110,9 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 			// Actually add the sections
 			for (section in homesections) when (section) {
 				HomeSectionType.LATEST_MEDIA -> rows.add(helper.loadRecentlyAdded(userViewsRepository.views.first()))
-				HomeSectionType.LIBRARY_TILES_SMALL -> rows.add(HomeFragmentViewsRow(small = false))
-				HomeSectionType.LIBRARY_BUTTONS -> rows.add(HomeFragmentViewsRow(small = true))
-				HomeSectionType.RESUME -> rows.add(helper.loadResumeVideo())
+				HomeSectionType.LIBRARY_TILES_SMALL -> rows.add(HomeFragmentViewsRow(small = false).also { libraryDefinition = it })
+				HomeSectionType.LIBRARY_BUTTONS -> rows.add(HomeFragmentViewsRow(small = true).also { libraryDefinition = it })
+				HomeSectionType.RESUME -> rows.add(helper.loadResumeVideo().also { resumeDefinition = it })
 				HomeSectionType.RESUME_AUDIO -> rows.add(helper.loadResumeAudio())
 				HomeSectionType.RESUME_BOOK -> Unit // Books are not (yet) supported
 				HomeSectionType.ACTIVE_RECORDINGS -> rows.add(helper.loadLatestLiveTvRecordings())
@@ -130,7 +132,15 @@ class HomeRowsFragment : RowsSupportFragment(), AudioEventListener, View.OnKeyLi
 				// Add rows in order
 				notificationsRow.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 				nowPlaying.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
-				for (row in rows) row.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
+				val leading = (adapter as MutableObjectAdapter<Row>).toList()
+				var resumeAnchor: Row? = null
+				var libraryAnchor: Row? = null
+				for (row in rows) {
+					row.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
+					if (row === resumeDefinition) resumeAnchor = adapter[adapter.size() - 1] as? Row
+					if (row === libraryDefinition) libraryAnchor = adapter[adapter.size() - 1] as? Row
+				}
+				leavingSoonRow.placeAfter(resumeAnchor, libraryAnchor, leading)
 				leavingSoonRow.addToRowsAdapter(requireContext(), cardPresenter, adapter as MutableObjectAdapter<Row>)
 
 				// Wire up Live TV sibling rows so the On Now row removes the buttons row when empty

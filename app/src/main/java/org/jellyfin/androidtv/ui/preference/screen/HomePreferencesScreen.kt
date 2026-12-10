@@ -37,7 +37,7 @@ class HomePreferencesScreen : OptionsFragment() {
 				bind {
 					get { sessions.currentSession.value?.let(leavingSoon::enabled) ?: false }
 					set { enabled -> sessions.currentSession.value?.let { leavingSoon.setEnabled(it, enabled) } }
-					default { false }
+					default { true }
 				}
 			}
 			action {
