@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Leaving Soon candidate
+
+- Optional Leaving Soon Home row sourced from a user-selected Jellyfin tag or collection, with a read-only source picker and visible title count. Configuration is local to each server/account and does not alter shared Home sections or deletion rules.
+- Preserve existing poster artwork/overlays, include movies and series regardless of watched status, load in pages and refresh hidden lists after returning to Home/library updates. No Arr/Maintainerr API key or inferred removal deadline is used. Actual server membership and TV navigation checks are pending; see [setup](docs/LEAVING_SOON.md).
+
 ## 1.0.4 — 2026-11-12
 
 - Fixed updater APK certificate extraction on Android 9/10 and affected Fire OS versions. Request both certificate flags so older archive parsers actually collect the APK's certificates; use the legacy certificate field only when modern metadata is unavailable.
