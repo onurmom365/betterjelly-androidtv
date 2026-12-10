@@ -1,14 +1,12 @@
 # Changelog
 
-## Unreleased — Leaving Soon candidate
+## 1.0.5 — 2026-12-10
 
-- Enable the Enhanced Leaving Soon source by default for unconfigured accounts while preserving saved sources and explicit Off choices. Place its row after Continue Watching, falling back to My Media rather than the bottom of Home.
-- Replace the one-time modal update popup with a compact persistent Home strip and View update action. It never requests focus or starts a download. Existing daily checks update it while Home remains open; successful manual checks use the same cache. A previous popup dismissal no longer hides an available update permanently.
+- Add a native Leaving Soon Home row using Jellyfin Enhanced's removal queue through the current Jellyfin sign-in. Enable it by default for unconfigured accounts, preserving saved sources and explicit Off choices. Place it after Continue Watching, falling back to My Media.
+- Preserve existing posters/overlays and queue order, with paged browsing and refresh on return to Home. Empty or unavailable queues stay hidden. Alternate Jellyfin tag/collection sources remain available; service keys and deletion rules stay on the server. See [setup](docs/LEAVING_SOON.md).
+- Replace the one-time modal update popup with a compact Home notice and View update action. It does not take focus or start a download. Existing daily checks refresh availability while the app remains open, and previous popup dismissals no longer permanently hide an update.
 
-- Optional Leaving Soon Home row sourced from a user-selected Jellyfin tag or collection, with a read-only source picker and visible title count. Configuration is local to each server/account and does not alter shared Home sections or deletion rules.
-- Preserve existing poster artwork/overlays, include movies and series regardless of watched status, load in pages and refresh hidden lists after returning to Home/library updates. No Arr/Maintainerr API key or inferred removal deadline is used. Actual server membership and TV navigation checks are pending; see [setup](docs/LEAVING_SOON.md).
-- If global tag discovery is empty, check the current user's accessible movie/show libraries individually. Metadata still needs a synchronized rotation tag or managed Jellyfin collection; subject/keyword tags and poster overlays alone cannot supply queue membership.
-- Prefer the compatible Jellyfin Enhanced Leaving Soon feed for the actual Maintainerr removal queue, preserving its order through the existing user sign-in. Service credentials stay in the server plugin. No deletion controls are added; tag/collection sources remain optional alternatives.
+Shield testing confirms populated Leaving Soon results, placement and remote navigation. All 332 unit tests pass. The passive notice is covered by policy tests; its automatic appearance for a newer public release still needs a device check. Existing playback, Seerr, subtitle selection and signing identity are retained. No server restart or service changes are performed by this release.
 
 ## 1.0.4 — 2026-11-12
 

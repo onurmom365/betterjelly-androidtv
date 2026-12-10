@@ -1,4 +1,4 @@
-# Leaving Soon (1.0.5 candidate)
+# Leaving Soon (1.0.5)
 
 The Home row shows movies and series from Jellyfin Enhanced's removal queue, or from one Jellyfin tag or collection. It is enabled by default with the Enhanced source for accounts without a saved choice. Existing explicit Off or custom source selections are preserved. It uses the same posters, detail pages and remote navigation as other Home rows. Existing poster overlays remain intact.
 
