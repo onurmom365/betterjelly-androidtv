@@ -4,6 +4,8 @@
 
 - Optional Leaving Soon Home row sourced from a user-selected Jellyfin tag or collection, with a read-only source picker and visible title count. Configuration is local to each server/account and does not alter shared Home sections or deletion rules.
 - Preserve existing poster artwork/overlays, include movies and series regardless of watched status, load in pages and refresh hidden lists after returning to Home/library updates. No Arr/Maintainerr API key or inferred removal deadline is used. Actual server membership and TV navigation checks are pending; see [setup](docs/LEAVING_SOON.md).
+- If global tag discovery is empty, check the current user's accessible movie/show libraries individually. Metadata still needs a synchronized rotation tag or managed Jellyfin collection; subject/keyword tags and poster overlays alone cannot supply queue membership.
+- Prefer the compatible Jellyfin Enhanced Leaving Soon feed for the actual Maintainerr removal queue, preserving its order through the existing user sign-in. Service credentials stay in the server plugin. No deletion controls are added; tag/collection sources remain optional alternatives.
 
 ## 1.0.4 — 2026-11-12
 

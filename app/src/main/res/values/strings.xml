@@ -410,10 +410,12 @@
     <string name="leaving_soon_show_description">Show movies and series from your selected rotation list. Empty lists stay hidden.</string>
     <string name="leaving_soon_source">Choose rotation list</string>
     <string name="leaving_soon_tag">Jellyfin tag</string>
+    <string name="leaving_soon_enhanced">Jellyfin Enhanced — Leaving Soon</string>
+    <string name="leaving_soon_enhanced_missing">The Leaving Soon feed is unavailable. Configure Maintainerr in Jellyfin Enhanced on your server, then try again. A compatible Jellyfin Enhanced version is required.</string>
     <string name="leaving_soon_collection">Jellyfin collection</string>
     <string name="leaving_soon_not_configured">No list selected</string>
     <string name="leaving_soon_loading">Checking available Jellyfin content…</string>
-    <string name="leaving_soon_source_help">Choose a synced rotation tag or a Maintainerr collection. Poster overlays alone do not expose a list. Only Jellyfin is accessed; deletion rules remain managed by Maintainerr.</string>
+    <string name="leaving_soon_source_help">Use Jellyfin Enhanced’s Leaving Soon feed for the removal queue, or select a synced tag or collection. Poster overlays alone do not expose a list. Removal rules stay in Maintainerr.</string>
     <string name="leaving_soon_no_sources">No matching sources are visible to this Jellyfin account. For Arr tags, use Jellyfin Enhanced’s tag sync. Alternatively, expose your Maintainerr rotation collection in Jellyfin, then try again.</string>
     <string name="leaving_soon_source_error">Could not read this Jellyfin list. Check the connection and try Choose rotation list again.</string>
     <string name="leaving_soon_preview">%1$d movies and series are currently visible in this list. Use it for Leaving Soon? Removal dates are controlled by Maintainerr.</string>

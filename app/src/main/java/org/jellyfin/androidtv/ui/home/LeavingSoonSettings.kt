@@ -20,6 +20,7 @@ class LeavingSoonSettings(context: Context) {
 		} ?: return null
 		val value = preferences.getString(key + "value", null)?.takeIf { it.isNotBlank() } ?: return null
 		if (kind == LeavingSoonSource.Kind.TAG && '|' in value) return null
+		if (kind == LeavingSoonSource.Kind.ENHANCED && value != "enhanced") return null
 		if (kind == LeavingSoonSource.Kind.COLLECTION && runCatching { java.util.UUID.fromString(value) }.isFailure) return null
 		return LeavingSoonSource(kind, value, preferences.getString(key + "name", null) ?: value)
 	}

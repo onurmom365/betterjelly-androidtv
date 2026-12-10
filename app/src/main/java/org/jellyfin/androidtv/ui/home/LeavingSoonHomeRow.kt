@@ -22,6 +22,7 @@ import org.jellyfin.androidtv.ui.presentation.TextItemPresenter
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.api.client.extensions.itemsApi
 import org.jellyfin.sdk.model.api.BaseItemDto
+import org.jellyfin.sdk.model.api.BaseItemDtoQueryResult
 import kotlin.time.Duration.Companion.seconds
 
 /** A separately refreshed row so an initially empty rotation list can appear later. */
@@ -41,6 +42,7 @@ class LeavingSoonHomeRow(
 	private var loaded = 0
 	private var total = 0
 	private var lastRefresh = 0L
+	private var enhancedSnapshot: BaseItemDtoQueryResult? = null
 
 	override fun addToRowsAdapter(context: Context, cardPresenter: CardPresenter, rowsAdapter: MutableObjectAdapter<Row>) {
 		settings = LeavingSoonSettings(context)
@@ -77,6 +79,7 @@ class LeavingSoonHomeRow(
 			loaded = 0
 			total = 0
 			lastRefresh = 0
+			enhancedSnapshot = null
 			items.clear()
 			hide()
 		}
@@ -87,13 +90,20 @@ class LeavingSoonHomeRow(
 		val offset = if (append) loaded else 0
 		job = scope.launch {
 			try {
-				val response = withTimeoutOrNull(20.seconds) {
-					withContext(Dispatchers.IO) { api.itemsApi.getItems(source.query(session.userId, offset)).content }
+				val result = withTimeoutOrNull(20.seconds) {
+					withContext(Dispatchers.IO) {
+						if (source.kind == LeavingSoonSource.Kind.ENHANCED) {
+							val snapshot = if (append) enhancedSnapshot ?: EnhancedLeavingSoon.read(api) else EnhancedLeavingSoon.read(api)
+							snapshot.copy(items = snapshot.items.drop(offset).take(LeavingSoonSource.PAGE_SIZE)) to snapshot
+						} else api.itemsApi.getItems(source.query(session.userId, offset)).content to null
+					}
 				} ?: error("Rotation list timed out")
+				val (response, snapshot) = result
 				// Ignore late responses after account/server/source changes.
 				val current = sessions.currentSession.value
 				if (current?.serverId != session.serverId || current.userId != session.userId ||
 					settings.source(current) != source || !settings.enabled(current) || identity != nextIdentity) return@launch
+				enhancedSnapshot = snapshot
 				val updated = if (append) items.toList() else emptyList()
 				items.replaceAll(updated + response.items.map { BaseItemDtoBaseRowItem(it) })
 				loaded = offset + response.items.size
@@ -114,6 +124,7 @@ class LeavingSoonHomeRow(
 					hide()
 					loaded = 0
 					total = 0
+					enhancedSnapshot = null
 				}
 			}
 		}

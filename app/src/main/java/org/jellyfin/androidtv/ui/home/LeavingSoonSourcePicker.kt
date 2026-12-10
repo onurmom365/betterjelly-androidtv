@@ -13,9 +13,12 @@ import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.auth.repository.Session
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.api.client.exception.InvalidStatusException
 import org.jellyfin.sdk.api.client.extensions.filterApi
 import org.jellyfin.sdk.api.client.extensions.itemsApi
+import org.jellyfin.sdk.api.client.extensions.userViewsApi
 import org.jellyfin.sdk.model.api.BaseItemKind
+import org.jellyfin.sdk.model.api.CollectionType
 import org.jellyfin.sdk.model.api.ItemSortBy
 import kotlin.time.Duration.Companion.seconds
 
@@ -34,8 +37,9 @@ class LeavingSoonSourcePicker(
 		close()
 		dialog = AlertDialog.Builder(fragment.requireContext())
 			.setTitle(R.string.leaving_soon_source)
-			.setItems(arrayOf(fragment.getString(R.string.leaving_soon_tag), fragment.getString(R.string.leaving_soon_collection))) { _, index ->
-				load(session, if (index == 0) LeavingSoonSource.Kind.TAG else LeavingSoonSource.Kind.COLLECTION)
+			.setItems(arrayOf(fragment.getString(R.string.leaving_soon_enhanced), fragment.getString(R.string.leaving_soon_tag), fragment.getString(R.string.leaving_soon_collection))) { _, index ->
+				if (index == 0) preview(session, LeavingSoonSource(LeavingSoonSource.Kind.ENHANCED, "enhanced", fragment.getString(R.string.leaving_soon_enhanced)))
+				else load(session, if (index == 1) LeavingSoonSource.Kind.TAG else LeavingSoonSource.Kind.COLLECTION)
 			}
 			.setNegativeButton(android.R.string.cancel, null).show()
 	}
@@ -79,8 +83,17 @@ class LeavingSoonSourcePicker(
 
 	private suspend fun sources(session: Session, kind: LeavingSoonSource.Kind): List<LeavingSoonSource> {
 		if (kind == LeavingSoonSource.Kind.TAG) {
-			return api.filterApi.getQueryFiltersLegacy(userId = session.userId, includeItemTypes = listOf(BaseItemKind.MOVIE, BaseItemKind.SERIES))
-				.content.tags.orEmpty().filter { it.isNotBlank() && '|' !in it }.distinct()
+			return LeavingSoonTagDiscovery(
+				libraryIds = { userId ->
+					api.userViewsApi.getUserViews(userId = userId).content.items
+						.filter { it.collectionType == null || it.collectionType in setOf(CollectionType.MOVIES, CollectionType.TVSHOWS) }
+						.map { it.id }
+				},
+				tags = { userId, parentId ->
+					api.filterApi.getQueryFiltersLegacy(userId = userId, parentId = parentId,
+						includeItemTypes = listOf(BaseItemKind.MOVIE, BaseItemKind.SERIES)).content.tags.orEmpty()
+				},
+			).discover(session.userId)
 				.map { LeavingSoonSource(kind, it, it) }
 		}
 		val collections = mutableListOf<LeavingSoonSource>()
@@ -101,7 +114,10 @@ class LeavingSoonSourcePicker(
 		job = fragment.viewLifecycleOwner.lifecycleScope.launch {
 			try {
 				val result = withTimeoutOrNull(20.seconds) {
-					withContext(Dispatchers.IO) { api.itemsApi.getItems(source.query(session.userId, limit = 1)).content }
+					withContext(Dispatchers.IO) {
+						if (source.kind == LeavingSoonSource.Kind.ENHANCED) EnhancedLeavingSoon.read(api)
+						else api.itemsApi.getItems(source.query(session.userId, limit = 1)).content
+					}
 				} ?: error("Preview timed out")
 				if (!current(session)) return@launch
 				dialog?.dismiss()
@@ -115,8 +131,12 @@ class LeavingSoonSourcePicker(
 					}.setNegativeButton(android.R.string.cancel, null).show()
 			} catch (cancelled: CancellationException) {
 				throw cancelled
-			} catch (_: Exception) {
-				if (current(session)) { dialog?.dismiss(); message(R.string.leaving_soon_source_error) }
+			} catch (error: Exception) {
+				if (current(session)) {
+					dialog?.dismiss()
+					message(if (source.kind == LeavingSoonSource.Kind.ENHANCED && error is InvalidStatusException && error.status == 404)
+						R.string.leaving_soon_enhanced_missing else R.string.leaving_soon_source_error)
+				}
 			}
 		}
 	}

@@ -9,10 +9,11 @@ import java.util.UUID
 
 /** Membership comes from Jellyfin metadata, never from artwork or a guessed deletion date. */
 data class LeavingSoonSource(val kind: Kind, val value: String, val name: String) {
-	enum class Kind { TAG, COLLECTION }
+	enum class Kind { TAG, COLLECTION, ENHANCED }
 
 	fun query(userId: UUID, startIndex: Int = 0, limit: Int = PAGE_SIZE): GetItemsRequest {
 		require(value.isNotBlank())
+		require(kind != Kind.ENHANCED) // Plugin feeds must never become an unfiltered /Items query.
 		require(startIndex >= 0 && limit in 1..100)
 		// Jellyfin uses a pipe-delimited tag filter. Never turn one label into multiple matches.
 		require(kind != Kind.TAG || '|' !in value)
